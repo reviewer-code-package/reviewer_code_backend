@@ -1,5 +1,6 @@
 package fr.esgi.cleancode.reviewercode.card.domain;
 
+import fr.esgi.cleancode.reviewercode.evaluation.domain.Conformity;
 import fr.esgi.cleancode.reviewercode.evaluation.domain.Evaluation;
 import fr.esgi.cleancode.reviewercode.metric.domain.MeasuredValue;
 import fr.esgi.cleancode.reviewercode.metric.domain.Metric;
@@ -41,6 +42,26 @@ public final class Card {
         builder.tags = tags;
         builder.level = Level.initial();
         return new Card(builder);
+    }
+
+    public CardReview review(MeasuredValue measure, Waiver waiver, LocalDate reviewDate) {
+        Evaluation evaluation = evaluate(measure);
+        boolean waived = waiver == Waiver.FORCE_CONFORMITY && !evaluation.isConform();
+        Conformity retainedConformity = waived ? Conformity.CONFORM : evaluation.conformity();
+
+        Builder reviewed = toBuilder();
+        reviewed.level = level.after(retainedConformity);
+        reviewed.lastReviewDate = reviewDate;
+        return new CardReview(new Card(reviewed), evaluation, level, waived);
+    }
+
+    public boolean isDueOn(LocalDate date) {
+        if (level.isStabilized()) {
+            return false;
+        }
+        return lastReviewDate()
+                .map(lastReview -> !date.isBefore(lastReview.plusDays(level.reviewDelayInDays())))
+                .orElse(true);
     }
 
     public boolean isOwnedBy(UserId user) {
