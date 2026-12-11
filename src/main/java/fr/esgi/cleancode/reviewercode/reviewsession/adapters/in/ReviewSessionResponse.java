@@ -1,6 +1,7 @@
 package fr.esgi.cleancode.reviewercode.reviewsession.adapters.in;
 
 import fr.esgi.cleancode.reviewercode.card.adapters.in.CardResponse;
+import fr.esgi.cleancode.reviewercode.reviewsession.application.StartedReviewSession;
 
 import java.util.List;
 
