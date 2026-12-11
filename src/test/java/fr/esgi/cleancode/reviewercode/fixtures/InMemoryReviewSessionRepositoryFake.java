@@ -1,5 +1,7 @@
 package fr.esgi.cleancode.reviewercode.fixtures;
 
+import fr.esgi.cleancode.reviewercode.reviewsession.domain.ReviewSession;
+import fr.esgi.cleancode.reviewercode.reviewsession.domain.ReviewSessionRepository;
 import fr.esgi.cleancode.reviewercode.user.domain.UserId;
 
 import java.time.LocalDate;

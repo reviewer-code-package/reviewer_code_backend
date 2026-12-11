@@ -1,5 +1,7 @@
 package fr.esgi.cleancode.reviewercode.fixtures;
 
+import fr.esgi.cleancode.reviewercode.shared.domain.DateProvider;
+
 import java.time.LocalDate;
 
 public class FixedDateProvider implements DateProvider {
