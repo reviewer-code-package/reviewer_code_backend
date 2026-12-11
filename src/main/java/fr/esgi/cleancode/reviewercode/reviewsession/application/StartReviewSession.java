@@ -11,7 +11,6 @@ import fr.esgi.cleancode.reviewercode.user.domain.UserId;
 
 import java.time.LocalDate;
 import java.util.List;
-import java.util.Optional;
 
 public class StartReviewSession {
 
@@ -28,9 +27,12 @@ public class StartReviewSession {
         this.dateProvider = dateProvider;
     }
 
-    public StartedReviewSession handle(Optional<LocalDate> requestedDate) {
+    public StartedReviewSession handle() {
+        return handle(dateProvider.today());
+    }
+
+    public StartedReviewSession handle(LocalDate sessionDate) {
         UserId owner = currentUserProvider.currentUser();
-        LocalDate sessionDate = requestedDate.orElseGet(dateProvider::today);
         if (reviewSessionRepository.existsFor(owner, sessionDate)) {
             throw new ReviewSessionAlreadyStartedException(sessionDate);
         }
