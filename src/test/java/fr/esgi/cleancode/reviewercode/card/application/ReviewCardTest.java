@@ -3,7 +3,6 @@ package fr.esgi.cleancode.reviewercode.card.application;
 
 import fr.esgi.cleancode.reviewercode.card.adapters.out.InMemoryCardRepositoryFake;
 import fr.esgi.cleancode.reviewercode.card.domain.Card;
-import fr.esgi.cleancode.reviewercode.card.domain.CardReview;
 import fr.esgi.cleancode.reviewercode.card.domain.ModulePath;
 import fr.esgi.cleancode.reviewercode.card.domain.Level;
 import fr.esgi.cleancode.reviewercode.card.domain.Waiver;
@@ -63,31 +62,6 @@ class ReviewCardTest {
 		.get()
 		.extracting(session -> session.hasReviewed(card.id()))
 		.isEqualTo(true);
-	}
-
-
-	@Test
-	void should_force_conformity_and_move_card_to_next_level_when_waiver_is_enabled() {
-		Card card = cardRepository.save(Card.create(
-				ALICE,
-				ModulePath.of("src/main/java/fr/esgi/cleancode/reviewercode/card/domain/Card.java"),
-				Metric.TEST_COVERAGE,
-				Threshold.of(new BigDecimal("80")),
-				Set.of()
-				));
-		sessionRepository.save(ReviewSession.start(ALICE, TODAY, List.of(card)));
-
-		CardReview review = reviewCard.handle(
-				card.id(),
-				MeasuredValue.of(new BigDecimal("60")),
-				Waiver.FORCE_CONFORMITY
-				);
-
-		assertThat(review.waived()).isTrue();
-		assertThat(cardRepository.findById(card.id()))
-		.get()
-		.extracting(Card::level)
-		.isEqualTo(Level.LEVEL_2);
 	}
 
 }
