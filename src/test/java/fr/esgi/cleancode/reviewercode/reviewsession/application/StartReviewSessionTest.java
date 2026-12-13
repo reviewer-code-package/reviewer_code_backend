@@ -16,7 +16,6 @@ import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
-import java.util.Optional;
 import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -38,7 +37,7 @@ class StartReviewSessionTest {
         Card newCard = cardRepository.save(card(ALICE));
         cardRepository.save(card(UserId.of("bob")));
 
-        StartedReviewSession session = startReviewSession.handle(Optional.empty());
+        StartedReviewSession session = startReviewSession.handle();
 
         assertThat(session.date()).isEqualTo(TODAY);
         assertThat(session.cards()).containsExactly(newCard);
@@ -49,7 +48,7 @@ class StartReviewSessionTest {
     void session_can_be_started_for_a_given_date() {
         LocalDate requestedDate = TODAY.plusDays(4);
 
-        assertThat(startReviewSession.handle(Optional.of(requestedDate)).date()).isEqualTo(requestedDate);
+        assertThat(startReviewSession.handle(requestedDate).date()).isEqualTo(requestedDate);
     }
 
     @Test
@@ -57,25 +56,25 @@ class StartReviewSessionTest {
         Card reviewedYesterdayToLevelTwo = card(ALICE).review(conformMeasure(), Waiver.NONE, TODAY.minusDays(1)).card();
         cardRepository.save(reviewedYesterdayToLevelTwo);
 
-        assertThat(startReviewSession.handle(Optional.empty()).cards()).isEmpty();
+        assertThat(startReviewSession.handle().cards()).isEmpty();
     }
 
     @Test
     void only_one_session_per_day_is_allowed() {
-        startReviewSession.handle(Optional.empty());
+        startReviewSession.handle();
 
-        assertThatThrownBy(() -> startReviewSession.handle(Optional.empty()))
+        assertThatThrownBy(() -> startReviewSession.handle())
                 .isInstanceOf(ReviewSessionAlreadyStartedException.class);
     }
 
     @Test
     void cards_not_reviewed_during_a_session_are_proposed_again_in_the_next_one() {
         Card forgottenCard = cardRepository.save(card(ALICE));
-        startReviewSession.handle(Optional.empty());
+        startReviewSession.handle();
 
         dateProvider.moveTo(TODAY.plusDays(1));
 
-        assertThat(startReviewSession.handle(Optional.empty()).cards()).containsExactly(forgottenCard);
+        assertThat(startReviewSession.handle().cards()).containsExactly(forgottenCard);
     }
 
     private static MeasuredValue conformMeasure() {
