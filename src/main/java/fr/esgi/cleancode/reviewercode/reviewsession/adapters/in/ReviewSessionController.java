@@ -17,6 +17,9 @@ public class ReviewSessionController {
     @PostMapping
     @ResponseStatus(HttpStatus.CREATED)
     public ReviewSessionResponse startReviewSession(@RequestBody(required = false) ReviewSessionRequest request) {
-        return ReviewSessionResponse.from(startReviewSession.handle(ReviewSessionRequest.dateOf(request)));
-    }
+        return ReviewSessionResponse.from(ReviewSessionRequest.dateOf(request)
+                .map(startReviewSession::handle)
+                .orElseGet(startReviewSession::handle)
+);
+}
 }
