@@ -6,9 +6,6 @@ import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
 import java.util.Objects;
 
-/**
- * Time of the day at which a developer wants to be reminded to start the review session.
- */
 public record ReminderPreference(UserId user, LocalTime reminderTime) {
 
     public ReminderPreference {
