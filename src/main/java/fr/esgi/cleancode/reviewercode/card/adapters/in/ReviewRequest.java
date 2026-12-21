@@ -7,13 +7,13 @@ import java.math.BigDecimal;
 
 public record ReviewRequest(
         BigDecimal measuredValue,
-        boolean forceConformity) {
+        Boolean forceConformity) {
 
     public MeasuredValue toMeasuredValue() {
         return MeasuredValue.of(measuredValue);
     }
 
     public Waiver toWaiver() {
-        return Waiver.from(forceConformity);
+        return Waiver.from(Boolean.TRUE.equals(forceConformity));
     }
 }
