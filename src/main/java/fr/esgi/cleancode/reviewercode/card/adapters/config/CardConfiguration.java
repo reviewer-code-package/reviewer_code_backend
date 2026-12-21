@@ -9,7 +9,6 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import fr.esgi.cleancode.reviewercode.card.application.ReviewCard;
 import fr.esgi.cleancode.reviewercode.reviewsession.domain.ReviewSessionRepository;
-import fr.esgi.cleancode.reviewercode.shared.domain.DateProvider;
 
 @Configuration
 public class CardConfiguration {
@@ -33,14 +32,12 @@ public class CardConfiguration {
     public ReviewCard reviewCard(
             CardRepository cardRepository,
             ReviewSessionRepository reviewSessionRepository,
-            CurrentUserProvider currentUserProvider,
-            DateProvider dateProvider) {
+            CurrentUserProvider currentUserProvider) {
 
         return new ReviewCard(
                 cardRepository,
                 reviewSessionRepository,
-                currentUserProvider,
-                dateProvider);
+                currentUserProvider);
     }
 
 }

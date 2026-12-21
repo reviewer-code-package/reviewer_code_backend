@@ -7,8 +7,9 @@ import fr.esgi.cleancode.reviewercode.card.domain.CardRepository;
 import fr.esgi.cleancode.reviewercode.card.domain.CardReview;
 import fr.esgi.cleancode.reviewercode.card.domain.Waiver;
 import fr.esgi.cleancode.reviewercode.metric.domain.MeasuredValue;
+import fr.esgi.cleancode.reviewercode.reviewsession.domain.CardNotProposedException;
+import fr.esgi.cleancode.reviewercode.reviewsession.domain.ReviewSession;
 import fr.esgi.cleancode.reviewercode.reviewsession.domain.ReviewSessionRepository;
-import fr.esgi.cleancode.reviewercode.shared.domain.DateProvider;
 import fr.esgi.cleancode.reviewercode.user.domain.CurrentUserProvider;
 
 public class ReviewCard {
@@ -16,18 +17,15 @@ public class ReviewCard {
     private final CardRepository cardRepository;
     private final ReviewSessionRepository sessionRepository;
     private final CurrentUserProvider currentUserProvider;
-    private final DateProvider dateProvider;
 
     public ReviewCard(
             CardRepository cardRepository,
             ReviewSessionRepository sessionRepository,
-            CurrentUserProvider currentUserProvider,
-            DateProvider dateProvider
+            CurrentUserProvider currentUserProvider
     ) {
         this.cardRepository = cardRepository;
         this.sessionRepository = sessionRepository;
         this.currentUserProvider = currentUserProvider;
-        this.dateProvider = dateProvider;
     }
 
     public CardReview handle(CardId cardId, MeasuredValue measure, Waiver waiver) {
@@ -37,11 +35,11 @@ public class ReviewCard {
                 .filter(foundCard -> foundCard.isOwnedBy(owner))
                 .orElseThrow(() -> new CardNotFoundException(cardId.toString()));
 
-        var session = sessionRepository.findLatestOf(owner)
-                .orElseThrow();
+        ReviewSession session = sessionRepository.findLatestOf(owner)
+                .orElseThrow(() -> new CardNotProposedException(cardId));
 
         var updatedSession = session.recordReviewOf(cardId);
-        CardReview review = card.review(measure, waiver, dateProvider.today());
+        CardReview review = card.review(measure, waiver, session.date());
 
         cardRepository.save(review.card());
         sessionRepository.save(updatedSession);
